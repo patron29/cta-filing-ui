@@ -1,43 +1,109 @@
-# cta-filing-ui — .skills system config.
-# Stub repo: every value below traces to a real repo file as of
-# 2026-12-12. Anything marked TODO(owner) is unknowable until the
-# owner picks a stack. Never invent a value to fill one in.
+# .skills/config.yaml — workspace, API and model configuration, and the index
+# of everything the agent system contains.
+#
+# Checked by: python3 .skills/scripts/validate.py
+# Format: a plain subset of YAML (see .skills/README.md, "The config file").
+# Quote any value that contains ": ", starts with a symbol, or looks like a
+# date, a time or yes/no.
 
-project: cta-filing-ui
-version: 0.1.0
-root_index: SKILLS.md
-config: .skills/config.yaml
+schema_version: 2
 
-sources:
-  - SKILLS.md
-  - README.md
-  - .muse/skills/cta-filing-ui/SKILL.md
+# --- The scaffold itself -----------------------------------------------------
+scaffold:
+  name: agentic-scaffold
+  version: 2.2.0
+  # template: this is the scaffold, waiting to be installed into a project.
+  # adopted:  this is a real project. No placeholder or example may remain.
+  mode: adopted
+  adopted_on: "2026-12-19"
+  adopted_from_version: "2.2.0"
 
-paths:
+# --- Workspace ---------------------------------------------------------------
+workspace:
+  name: "cta-filing-ui"
+  slug: "cta-filing-ui"
+  description: "Reserved for the user interface of a Corporate Transparency Act filing service; nothing is built yet"
+  stack: "nothing yet"
+  owner: "the repository owner"
+  default_branch: main
+  # The one file every assistant reads first.
+  entry_point: SKILLS.md
+  source_dirs: []
+  test_dirs: []
+
+# --- Assistants --------------------------------------------------------------
+# Each assistant reads its own adapter file, which sends it to the entry
+# point. Skills and agents are copied from .skills/ into the folders named
+# here, which that assistant searches: run python3 .skills/scripts/sync.py after editing one.
+# Set enabled to false for an assistant the project does not use, then delete
+# its adapter file and copied folders.
+assistants:
+  claude:
+    enabled: true
+    adapter: CLAUDE.md
+    skills_dir: .claude/skills
+    agents_dir: .claude/agents
+  gemini:
+    enabled: true
+    adapter: GEMINI.md
+  agents_md:
+    enabled: true
+    adapter: AGENTS.md
+
+# --- API ---------------------------------------------------------------------
+# NAMES of the environment variables that hold credentials. Never values.
+# Every name here must also appear in .env.example with an empty value.
+api:
+  credential_env_vars: []
+
+# --- Registry ----------------------------------------------------------------
+# Everything listed here must exist, and every rule, agent, prompt and skill
+# on disk must be listed here and linked from the entry point.
+registry:
   rules:
-    - .skills/rules/coding-standards.md
-    - .skills/rules/testing-guidelines.md
-    - .skills/rules/security-rules.md
-  agents:
-    - .skills/agents/code-reviewer.md
-    - .skills/agents/test-generator.md
-    - .skills/agents/refactor-specialist.md
-    - .skills/agents/security-auditor.md
-  prompts:
-    - .skills/prompts/adr-generator.prompt.md
-    - .skills/prompts/bug-analysis.prompt.md
-    - .skills/prompts/skills/cta-filing-ui.md
+    - path: .skills/rules/agent-conduct.md
+      prefix: AC
+    - path: .skills/rules/security-rules.md
+      prefix: SEC
+  agents: []
+  prompts: []
+  skills: []
   docs:
-    - SKILLS.md
     - README.md
-    - .muse/skills/cta-filing-ui/SKILL.md
+    - docs/adr/README.md
+    - docs/adr/template.md
+    - docs/runbooks/handoffs/template.md
 
-gates: [] # No test, build, or lint commands exist yet — TODO(owner):
-  # add them here when the stack is chosen, with the source file
-  # each command comes from.
+# --- Commands ----------------------------------------------------------------
+# The exact command lines. SKILLS.md must show each gate command exactly as
+# written here. Use "" for a command the project does not have.
+commands:
+  install: ""
+  dev: ""
+  test: ""
+  lint: ""
+  build: ""
+  skills: python3 .skills/scripts/validate.py
 
-schedules: [] # No CI, cron, or deploy config exists.
+# Every gate must pass before a change is submitted. Each names a command above.
+gates:
+  - skills
 
-protected: [] # No source exists yet, so nothing to protect.
-  # Revisit after scaffolding. Standing rule from day one:
-  # never commit secrets or env values.
+# --- Protected paths ---------------------------------------------------------
+# Files an agent must not change without the stated condition. Check this list
+# before every edit (rule AC-03).
+# Nothing here needs protecting yet.
+protected: []
+
+# --- Validation --------------------------------------------------------------
+validation:
+  # Longest each kind of file may be, in lines. The entry point is read at the
+  # start of every session, so it stays short and links out.
+  max_lines:
+    entry_point: 150
+    rule: 100
+    agent: 120
+    prompt: 100
+    skill: 200
+  # Git history is enough for a project this small.
+  changelog: none
